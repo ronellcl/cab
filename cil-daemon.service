@@ -1,0 +1,23 @@
+[Unit]
+Description=CIL — Collective Intelligence Layer Daemon
+Documentation=https://richardonell.cl/cil-report.html
+
+[Service]
+Type=simple
+ExecStart=/home/ronell/.local/bin/cil daemon --socket /tmp/cil.sock
+ExecStopPost=-/bin/rm -f /tmp/cil.sock
+Restart=always
+RestartSec=3
+Environment=CIL_HOME=/home/ronell/cil
+Environment=RUST_BACKTRACE=0
+
+# Log to journald
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=cil-daemon
+
+# Resource limits
+LimitNOFILE=4096
+
+[Install]
+WantedBy=default.target

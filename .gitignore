@@ -1,0 +1,7 @@
+target/
+bus/
+*.sock
+*.tmp.*
+.env
+bus/telemetry.json
+bus/journal.jsonl

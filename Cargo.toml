@@ -1,0 +1,25 @@
+[package]
+name = "cil"
+version = "1.0.0"
+edition = "2021"
+description = "Collective Intelligence Layer — 3-verb protocol for cross-agent learning"
+license = "MIT"
+
+[[bin]]
+name = "cil"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+anyhow = "1"
+walkdir = "2"
+
+[profile.release]
+opt-level = 2       # Balance speed vs binary size
+lto = true          # Link-time optimization → smaller binary
+strip = true        # Strip symbols → ~2MB final binary
+codegen-units = 1   # Better optimization
