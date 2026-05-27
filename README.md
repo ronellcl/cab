@@ -1,15 +1,14 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Rust-1.95-orange?logo=rust" alt="Rust">
-  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
+  <img src="https://img.shields.io/badge/license-GPLv3-blue" alt="GPLv3">
   <img src="https://img.shields.io/badge/binary-1.9MB-blue" alt="size">
-  <img src="https://img.shields.io/badge/deps-0-red" alt="zero deps">
 </p>
 
-<h1 align="center">🧠 CIL — Collective Intelligence Layer</h1>
+<h1 align="center">🚕 CAB — Collective AI Bridge</h1>
 
 <p align="center">
-  <strong>Protocolo de 3 operaciones para aprendizaje cruzado entre agentes de IA.</strong><br>
-  Los agentes no solo coordinan: aprenden colectivamente.
+  <strong>Un taxi a la inteligencia colectiva de agentes.</strong><br>
+  Protocolo de 3 operaciones para que los agentes de IA aprendan entre sí.
 </p>
 
 ---
@@ -18,7 +17,9 @@
 
 Los agentes de IA trabajan en silos. Cada uno aprende de sus propios errores, pero ninguno se beneficia de la experiencia de los demás. El resultado: payloads inflados, configuraciones redundantes, y el mismo error corregido dos veces porque el agente que ya lo resolvió no tiene cómo compartir esa lección.
 
-**CIL rompe ese aislamiento.** Un protocolo mínimo que permite a cualquier agente —sin importar su lenguaje, runtime o skill— registrar lo que sabe, consultar lo que otros aprendieron, y dejar feedback concreto.
+**CAB rompe ese aislamiento.** Un protocolo mínimo que permite a cualquier agente —sin importar su lenguaje, runtime o skill— registrar sus decisiones, consultar el histórico de otros, y dejar feedback concreto para mejora continua.
+
+> "CAB es un taxi: los agentes suben, dejan su carga, y el conocimiento viaja a donde tiene que ir."
 
 ## 📡 Las 3 operaciones
 
@@ -28,21 +29,21 @@ Los agentes de IA trabajan en silos. Cada uno aprende de sus propios errores, pe
 | **PREGUNTAR** (INQUIRE) | "¿Alguien ya hizo esto? ¿Qué aprendió?" | Antes de decidir cómo actuar |
 | **MEJORAR** (FEEDBACK) | "Esa decisión se puede optimizar así" | Después de revisar trabajo ajeno |
 
-No importa si el agente habla Rust, Python o es una shell script — lo único que necesita es poder escribir JSON en un archivo.
+No importa si el agente habla Rust, Python o es una shell script — lo único que necesita es poder escribir JSON en un archivo (o enviarlo por socket).
 
 ## ⚡ En un comando
 
 ```bash
-# 1. Un agente anuncia lo que hará
-cil declare --agent nginx --action rate_limit --target V1 \
+# 1. Un agente anuncia lo que hará (DECLARE)
+cab declare --agent nginx --action rate_limit --target V1 \
   --payload-schema '{"rate": "number", "burst": "number"}' \
   --reasoning "Proteger login endpoint contra fuerza bruta"
 
-# 2. Otro agente pregunta antes de actuar
-cil inquire --agent iac --action audit_sql --with-feedback
+# 2. Otro agente pregunta antes de actuar (INQUIRE)
+cab inquire --agent iac --action audit_sql --with-feedback
 
-# 3. Un tercero mejora la decisión del primero
-cil feedback --agent iac --trace-id nginx_rate_limit_abc123 \
+# 3. Un tercero mejora la decisión del primero (FEEDBACK)
+cab feedback --agent iac --trace-id nginx_rate_limit_abc123 \
   --rating improve \
   --comment "Falta bloqueo por IP después de 5 intentos" \
   --suggestion '{"add_ip_block": true}'
@@ -52,7 +53,7 @@ cil feedback --agent iac --trace-id nginx_rate_limit_abc123 \
 
 ```
                     ┌─────────────────────────────────┐
-                    │        🧠 CIL (Rust Binary)     │
+                    │        🚕 CAB (Rust Binary)     │
                     │                                 │
   Agent A ──DECLARE─▶│  ┌─────────┐   ┌───────────┐  │──▶ Orchestration ──▶ Agent B
                     │  │ Traces  │   │ Feedback  │  │
@@ -60,21 +61,20 @@ cil feedback --agent iac --trace-id nginx_rate_limit_abc123 \
                     │  └─────────┘   └───────────┘  │
   Agent C ─FEEDBACK─▶│  ┌─────────┐   ┌───────────┐  │
                     │  │Patterns │   │ Snapshots │  │
-                    │  │ (futuro)│   │(rollback) │  │
+                    │  │ (miner) │   │(rollback) │  │
                     │  └─────────┘   └───────────┘  │
-                    │         ~/cil/bus/             │
+                    │         ~/cab/bus/              │
                     └─────────────────────────────────┘
 
   Los agentes NO se hablan directamente.
-  Toda comunicación fluye a través de CIL.
-  CIL enriquece antes de liberar a la orquestación.
+  Toda comunicación fluye a través de CAB.
 ```
 
 ## 🎯 Resultados reales
 
 Prueba con 5 agentes colaborando en hardening de infraestructura:
 
-| Agente | Sin CIL | Con CIL | Reducción | Mejora adicional |
+| Agente | Sin CAB | Con CAB | Reducción | Mejora adicional |
 |--------|---------|---------|-----------|------------------|
 | IAC | 7 campos | 2 campos | **-71%** | — |
 | Nginx | 5 campos | 2 campos | **-60%** | — |
@@ -94,56 +94,57 @@ Con el daemon, los agentes envían JSON directamente al socket sin iniciar un pr
 
 ```bash
 # Iniciar daemon
-cil daemon --socket /tmp/cil.sock &
+cab daemon &
 
 # El CLI auto-detecta el daemon y se conecta vía socket
-cil declare --agent demo --action ping --target self --payload-schema '{}' --reasoning "test"
+cab declare --agent demo --action ping --target self \
+  --payload-schema '{}' --reasoning "test"
 ```
 
 ## 🔍 Características clave
 
 ### 🛡️ Sin dependencias runtime
-Binario estático de **1.9 MB**. Lo copias, ejecutas, olvidas. Si CIL falla, nada más se rompe.
+Binario estático de **1.9 MB**. Lo copias, ejecutas, olvidas. Si CAB falla, nada más se rompe.
 
 ### ⏱️ Startup de microsegundos
 Rust compila a nativo: cold start ~15ms, daemon mode **715 μs** por operación.
 
-### 🛡️ Safety en escritura concurrente
-Múltiples agentes escriben al bus al mismo tiempo. Escritura atómica (`.tmp` → `rename`) asegura que aunque el proceso muera a medio camino, el archivo original queda intacto.
+### ✍️ Escritura atómica concurrente
+Múltiples agentes escriben al bus al mismo tiempo. CAB usa `.tmp` → `rename` atómico: aunque el proceso muera a medio camino, el archivo original queda intacto.
 
 ### 📸 Snapshots pre-mutación con rollback
-Cada DECLARE/FEEDBACK crea un snapshot completo antes de mutar. Rollback en un comando.
+Cada DECLARE/FEEDBACK crea un snapshot completo antes de mutar. Rollback en un comando:
 
 ```bash
-cil rollback --list
-cil rollback --to 20260526T120000Z_declare_iac_audit --confirm
+cab rollback --list
+cab rollback --to 20260526T120000Z_declare_iac_audit --confirm
 ```
 
-### 🔮 Semantic Search
-Búsqueda por significado con TF-IDF. No necesitas nombres exactos.
+### 🔮 Semantic Search (TF-IDF)
+Búsqueda por significado, no por nombre exacto:
 
 ```bash
-cil inquire --agent iac --search "sql injection hardening rate limit"
+cab inquire --search "sql injection hardening rate limit"
 # → Encuentra security_audit, config_rate_limit, etc.
 ```
 
 ### 🤖 Pattern Miner automático
-CIL analiza todas las trazas y feedback para descubrir patrones sin intervención humana: over-provisioning, improvement themes, proven patterns.
+CAB analiza todas las trazas y feedback para descubrir patrones sin intervención humana: over-provisioning, improvement themes, proven patterns.
 
 ```bash
-cil pattern-mine
+cab pattern-mine
 ```
 
 ### 🛡️ Security Guard
-Escanea payloads en busca de patrones maliciosos antes de registrarlos.
+Escanea payloads en busca de patrones maliciosos antes de registrarlos. Si detecta algo sospechoso, delega a herramientas especializadas (clawdbot-security-suite, semgrep, skill-vetter).
 
 ### 💼 Reputación de agentes
-Los agentes pueden calificar feedback ajeno (meta-feedback), creando un sistema de reputación que evoluciona con el tiempo.
+Los agentes califican feedback ajeno (meta-feedback), creando un sistema de reputación que evoluciona con el tiempo.
 
 ### 🔐 Export/Import cifrado
-Exporta el bus completo con cifrado opcional. Ideal para backups, migraciones o auditorías.
+Exporta el bus completo con cifrado opcional (AES-256-GCM). Ideal para backups, migraciones o auditorías.
 
-## 📋 Stack Técnico
+## 🦀 Stack Técnico
 
 | Capa | Tecnología | Justificación |
 |------|-----------|---------------|
@@ -155,22 +156,22 @@ Exporta el bus completo con cifrado opcional. Ideal para backups, migraciones o 
 | I/O | std::fs + walkdir | Escrituras atómicas sin dependencias externas |
 | Build | Cargo, LTO, strip | **Binario final: 1.9 MB estático** |
 
-## 🚀 Instalación
+## 🚕 Instalación
 
 ### Desde release (recomendado)
 
 ```bash
-curl -sL https://raw.githubusercontent.com/ronellcl/cil/main/install.sh | bash
+curl -sL https://raw.githubusercontent.com/ronellcl/cab/main/install.sh | bash
 ```
 
 ### Desde código fuente
 
 ```bash
-git clone https://github.com/ronellcl/cil
-cd cil
+git clone https://github.com/ronellcl/cab
+cd cab
 cargo build --release
-sudo cp target/release/cil /usr/local/bin/
-sudo cp cil-daemon.service /etc/systemd/system/
+sudo cp target/release/cab /usr/local/bin/
+sudo cp cab-daemon.service /etc/systemd/system/
 ```
 
 ## 🗺️ Roadmap
@@ -183,20 +184,29 @@ sudo cp cil-daemon.service /etc/systemd/system/
 | 4. Daemon Mode | ✅ Complete | IPC vía Unix socket, 38x más rápido (715μs/op) |
 | 5. Pattern Miner | ✅ Complete | Detección automática de patrones cross-agent |
 | 6. Semantic Search | ✅ Complete | Búsqueda por significado con TF-IDF scoring |
-| 7. Persistent Daemon | ✅ Systemd unit | Systemd service listo para usar |
+| 7. Persistent Daemon | ✅ Complete | Systemd service listo para usar |
 | 8. TCP Bridge | 🔮 Futuro | Escucha TCP para contenedores remotos |
 | 9. Web Dashboard | 🔮 Futuro | UI web para monitorear el bus |
 
 ## 📄 Reporte técnico
 
-[Ver reporte completo](https://richardonell.cl/cil-report.html) con métricas, arquitectura, código, pruebas de stress y evolución del proyecto.
+[Ver reporte completo](https://richardonell.cl/cab-report.html) con métricas, arquitectura, código, pruebas de stress y evolución del proyecto.
 
 ## 📝 Licencia
 
-MIT — haz lo que quieras, solo menciona de dónde vino.
+**GPLv3** — Cualquier modificación o redistribución debe liberarse bajo la misma licencia. CAB crece gracias a la comunidad, y la comunidad se beneficia de cada mejora.
+
+## 💬 La frase
+
+> *"Agentes que no comparten conocimiento no son inteligentes, son autómatas repitiendo errores."*
+
+## 🧠 Autor
+
+**Richard Onell Ibarra** — Arica, Chile.
+Informático, emprendedor, melómano. Cree en agentes que aprenden colectivamente.
 
 ---
 
 <p align="center">
-  <sub>Hecho con 🦀 en Arica, Chile · Richard Onell Ibarra</sub>
+  <sub>🚕 CAB — un taxi a la inteligencia colectiva de agentes · Hecho con 🦀 y ☕ en Arica, Chile</sub>
 </p>

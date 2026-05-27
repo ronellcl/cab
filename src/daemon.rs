@@ -141,7 +141,7 @@ impl DaemonState {
     }
 }
 
-/// Start the CIL daemon on a Unix socket.
+/// Start the CAB daemon on a Unix socket.
 /// Optionally also binds TCP for cross-container access.
 pub fn start(socket_path: &str, tcp_bind: Option<&str>) -> Result<()> {
     // Remove stale socket
@@ -158,7 +158,7 @@ pub fn start(socket_path: &str, tcp_bind: Option<&str>) -> Result<()> {
         s.cache.load_from_disk()?;
     }
 
-    eprintln!("🧠 CIL daemon v{} listening on {}", env!("CARGO_PKG_VERSION"), socket_path);
+    eprintln!("🧠 CAB daemon v{} listening on {}", env!("CARGO_PKG_VERSION"), socket_path);
 
     // Setup signal handlers for graceful shutdown
     let shutdown_state = state.clone();
@@ -191,7 +191,7 @@ pub fn start(socket_path: &str, tcp_bind: Option<&str>) -> Result<()> {
         };
         if s.dirty {
             if let Err(e) = s.cache.flush_to_disk() {
-                eprintln!("[cil-daemon] flush error: {}", e);
+                eprintln!("[cab-daemon] flush error: {}", e);
             } else {
                 s.dirty = false;
             }
@@ -213,7 +213,7 @@ pub fn start(socket_path: &str, tcp_bind: Option<&str>) -> Result<()> {
         if s.cache.traces.len() > 1 {
             if let Ok(patterns) = crate::pattern_miner::mine() {
                 if !patterns.is_empty() {
-                    eprintln!("[cil-daemon] pattern miner: {} patterns found", patterns.len());
+                    eprintln!("[cab-daemon] pattern miner: {} patterns found", patterns.len());
                 }
             }
         }
@@ -238,7 +238,7 @@ pub fn start(socket_path: &str, tcp_bind: Option<&str>) -> Result<()> {
         thread::sleep(Duration::from_secs(3600));
         if let Ok(report) = crate::integrate::integrate_all(false) {
             if !report.newly_integrated.is_empty() {
-                eprintln!("[cil-daemon] auto-integrated {} new skills: {:?}",
+                eprintln!("[cab-daemon] auto-integrated {} new skills: {:?}",
                     report.newly_integrated.len(), report.newly_integrated);
             }
         }
@@ -265,7 +265,7 @@ pub fn start(socket_path: &str, tcp_bind: Option<&str>) -> Result<()> {
         }
     }
     let _ = std::fs::remove_file(&shutdown_socket);
-    eprintln!("[cil-daemon] shutdown complete");
+    eprintln!("[cab-daemon] shutdown complete");
     Ok(())
 }
 
@@ -356,12 +356,12 @@ fn handle_declare(args: Value, state: &Arc<Mutex<DaemonState>>) -> String {
     let scan = crate::guard::scan(&agent, &action, &payload_str, &reasoning);
     if scan.verdict == crate::guard::Verdict::Block {
         let threats: Vec<String> = scan.threats.iter().map(|t| format!("{}: {}", t.source, t.detail)).collect();
-        eprintln!("[cil-daemon] ⚠️  BLOCKED malicious DECLARE from '{}': {:?}", agent, threats);
+        eprintln!("[cab-daemon] ⚠️  BLOCKED malicious DECLARE from '{}': {:?}", agent, threats);
         return json_error(&format!("BLOCKED: security scan detected {} threat(s): {:?}", scan.threats.len(), threats));
     }
     if scan.verdict == crate::guard::Verdict::Warn {
         let threats: Vec<String> = scan.threats.iter().map(|t| format!("{}: {}", t.source, t.detail)).collect();
-        eprintln!("[cil-daemon] ⚠️  WARNING on DECLARE from '{}': {:?}", agent, threats);
+        eprintln!("[cab-daemon] ⚠️  WARNING on DECLARE from '{}': {:?}", agent, threats);
     }
 
     // Fast path: in-memory

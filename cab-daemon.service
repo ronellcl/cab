@@ -1,14 +1,14 @@
 [Unit]
-Description=CIL — Collective Intelligence Layer Daemon
+Description=CAB - Collective AI Bridge Daemon
 Documentation=https://richardonell.cl/cil-report.html
 
 [Service]
 Type=simple
-ExecStart=/home/ronell/.local/bin/cil daemon --socket /tmp/cil.sock
-ExecStopPost=-/bin/rm -f /tmp/cil.sock
+ExecStart=/home/ronell/.local/bin/cil daemon --socket /tmp/cab.sock
+ExecStopPost=-/bin/rm -f /tmp/cab.sock
 Restart=always
 RestartSec=3
-Environment=CIL_HOME=/home/ronell/cil
+Environment=CAB_HOME=/home/ronell/cil
 Environment=RUST_BACKTRACE=0
 
 # Log to journald

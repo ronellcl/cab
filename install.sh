@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# CIL install script
-# Usage: curl -sL https://raw.githubusercontent.com/ronellcl/cil/main/install.sh | bash
+# CAB install script
+# Usage: curl -sL https://raw.githubusercontent.com/ronellcl/cab/main/install.sh | bash
 
 set -euo pipefail
 
-REPO="ronellcl/cil"
-BINARY="cil"
+REPO="ronellcl/cab"
+BINARY="cab"
 VERSION="${1:-latest}"
 
 if [ "$VERSION" = "latest" ]; then
@@ -14,33 +14,33 @@ fi
 
 ARCH=$(uname -m)
 OS=$(uname -s | tr '[:upper:]' '[:lower:]')
-DOWNLOAD_URL="https://github.com/$REPO/releases/download/$VERSION/cil-${ARCH}-${OS}.tar.gz"
+DOWNLOAD_URL="https://github.com/$REPO/releases/download/$VERSION/cab-${ARCH}-${OS}.tar.gz"
 
-echo "🦀 Installing CIL v$VERSION..."
+echo "🚕 Installing CAB v$VERSION..."
 echo "   Downloading from: $DOWNLOAD_URL"
 
 TMP_DIR=$(mktemp -d)
 cd "$TMP_DIR"
 
 if command -v curl &>/dev/null; then
-    curl -sL "$DOWNLOAD_URL" -o cil.tar.gz
+    curl -sL "$DOWNLOAD_URL" -o cab.tar.gz
 elif command -v wget &>/dev/null; then
-    wget -q "$DOWNLOAD_URL" -O cil.tar.gz
+    wget -q "$DOWNLOAD_URL" -O cab.tar.gz
 else
     echo "❌ curl or wget required"
     exit 1
 fi
 
-tar xzf cil.tar.gz
+tar xzf cab.tar.gz
 
-install -m 755 cil /usr/local/bin/cil
-install -m 644 cil-daemon.service /etc/systemd/system/cil-daemon.service
+install -m 755 cab /usr/local/bin/cab
+install -m 644 cab-daemon.service /etc/systemd/system/cab-daemon.service
 
-echo "✅ CIL installed to /usr/local/bin/cil"
-echo "   Run 'cil daemon &' to start, or:"
-echo "   systemctl enable --now cil-daemon  (requires sudo)"
+echo "✅ CAB installed to /usr/local/bin/cab"
+echo "   Run 'cab daemon &' to start, or:"
+echo "   systemctl enable --now cab-daemon  (requires sudo)"
 echo ""
 echo "   Quick start:"
-echo "     cil declare --agent demo --action hello --target world --payload-schema '{}' --reasoning 'first trace!'"
-echo "     cil inquire --agent demo --all --with-feedback"
-echo "     cil bus-health --stats"
+echo "     cab declare --agent demo --action hello --target world --payload-schema '{}' --reasoning 'first trace!'"
+echo "     cab inquire --agent demo --all --with-feedback"
+echo "     cab bus-stats"

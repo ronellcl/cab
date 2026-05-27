@@ -15,7 +15,7 @@ use clap::{Parser, Subcommand};
 /// CIL — Collective Intelligence Layer for cross-agent learning.
 #[derive(Parser)]
 #[command(
-    name = "cil",
+    name = "cab",
     version = env!("CARGO_PKG_VERSION"),
     about = "Collective Intelligence Layer — 3-verb cross-agent learning protocol"
 )]
@@ -114,7 +114,7 @@ enum Commands {
         #[arg(long)]
         confirm: bool,
     },
-    /// Start the CIL daemon for sub-ms IPC (38x faster)
+    /// Start the CAB daemon for sub-ms IPC (38x faster)
     Daemon {
         /// Unix socket path (default: /tmp/cil.sock)
         #[arg(long, default_value = "/tmp/cil.sock")]
@@ -808,7 +808,7 @@ fn format_size(bytes: u64) -> String {
     }
 }
 
-/// Send a command to a running CIL daemon via Unix socket.
+/// Send a command to a running CAB daemon via Unix socket.
 fn send_to_daemon(socket_path: &str, verb: &str, cmd: &Commands) -> Result<String> {
     use anyhow::Context;
     use std::io::{BufRead, BufReader, Write};

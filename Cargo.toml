@@ -1,12 +1,12 @@
 [package]
-name = "cil"
+name = "cab"
 version = "1.0.0"
 edition = "2021"
 description = "Collective Intelligence Layer — 3-verb protocol for cross-agent learning"
 license = "MIT"
 
 [[bin]]
-name = "cil"
+name = "cab"
 path = "src/main.rs"
 
 [dependencies]
