@@ -1,0 +1,23 @@
+[Unit]
+Description=CAB — Collective AI Bridge Daemon
+Documentation=https://richardonell.cl/cab-report.html
+
+[Service]
+Type=simple
+ExecStart=/home/ronell/.local/bin/cab daemon --socket /tmp/cab.sock
+ExecStopPost=-/bin/rm -f /tmp/cab.sock
+Restart=always
+RestartSec=3
+Environment=CAB_HOME=/home/ronell/cab
+Environment=RUST_BACKTRACE=0
+
+# Log to journald
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=cab-daemon
+
+# Resource limits
+LimitNOFILE=4096
+
+[Install]
+WantedBy=default.target
