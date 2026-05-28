@@ -207,3 +207,29 @@ cab feedback \
   --comment '<concrete feedback>' \
   --suggestion '<json>'
 ```
+
+## 🧠 CIL Integration (Collective Intelligence Layer)
+
+This skill participates in the CIL cross-agent learning protocol. Register decisions, query peer experiences, and leave feedback.
+
+### Cycle
+```bash
+# Before acting: learn from peers
+cil inquire --agent cab --action <action> --target <target> --with-feedback
+
+# After deciding: register the decision
+cil declare \
+  --agent cab \
+  --action <action> \
+  --target <target> \
+  --payload-schema '<json>' \
+  --reasoning '<why>'
+
+# After receiving peer work: leave feedback
+cil feedback \
+  --agent cab \
+  --trace-id <tid> \
+  --rating <good|neutral|improve> \
+  --comment '<concrete feedback>' \
+  --suggestion '<json>'
+```

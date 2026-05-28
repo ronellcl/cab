@@ -1,5 +1,14 @@
 target/
+<<<<<<< HEAD
 Cargo.lock
 *.swp
 *.swo
 *.bak
+=======
+bus/
+*.sock
+*.tmp.*
+.env
+bus/telemetry.json
+bus/journal.jsonl
+>>>>>>> 68b2c8f3eddbeff3d68f0446f482b8866aab22c3

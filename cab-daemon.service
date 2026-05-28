@@ -1,4 +1,5 @@
 [Unit]
+<<<<<<< HEAD
 Description=CAB — Collective AI Bridge Daemon
 Documentation=https://richardonell.cl/cab-report.html
 
@@ -9,12 +10,28 @@ ExecStopPost=-/bin/rm -f /tmp/cab.sock
 Restart=always
 RestartSec=3
 Environment=CAB_HOME=/home/ronell/cab
+=======
+Description=CAB - Collective AI Bridge Daemon
+Documentation=https://richardonell.cl/cil-report.html
+
+[Service]
+Type=simple
+ExecStart=/home/ronell/.local/bin/cil daemon --socket /tmp/cab.sock
+ExecStopPost=-/bin/rm -f /tmp/cab.sock
+Restart=always
+RestartSec=3
+Environment=CAB_HOME=/home/ronell/cil
+>>>>>>> 68b2c8f3eddbeff3d68f0446f482b8866aab22c3
 Environment=RUST_BACKTRACE=0
 
 # Log to journald
 StandardOutput=journal
 StandardError=journal
+<<<<<<< HEAD
 SyslogIdentifier=cab-daemon
+=======
+SyslogIdentifier=cil-daemon
+>>>>>>> 68b2c8f3eddbeff3d68f0446f482b8866aab22c3
 
 # Resource limits
 LimitNOFILE=4096
